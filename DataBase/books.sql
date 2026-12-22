@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS books(
     selling_price DECIMAL(10,2) NOT NULL,
     category ENUM('Science','Art','Religion','History','Geography' ) NOT NULL,
     stock_quantity INT NOT NULL DEFAULT 0,
-    stock_treshold INT NOT NULL DEFAULT 5,
+    stock_threshold INT NOT NULL DEFAULT 5,
 
     -- foreign key 3ady 
     CONSTRAINT fk_books_publisher
