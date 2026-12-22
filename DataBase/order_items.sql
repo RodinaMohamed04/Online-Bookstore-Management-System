@@ -1,4 +1,3 @@
-
 USE OnlineBookstore;
 
 CREATE TABLE IF NOT EXISTS Order_Items (
@@ -8,11 +7,11 @@ CREATE TABLE IF NOT EXISTS Order_Items (
     quantity INT NOT NULL,
     unit_price DECIMAL(10,2) NOT NULL,
 
-    CONSTRAINT chk_order_items_quantity
-        CHECK (quantity > 0),
-
-    CONSTRAINT chk_order_items_price
-        CHECK (unit_price > 0),
+    CONSTRAINT fk_order_items_order
+        FOREIGN KEY (order_id)
+        REFERENCES Customer_Orders(order_id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
 
     CONSTRAINT fk_order_items_book
         FOREIGN KEY (book_id)
