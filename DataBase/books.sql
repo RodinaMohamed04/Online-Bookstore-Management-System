@@ -27,5 +27,4 @@ CREATE TABLE IF NOT EXISTS books(
     INDEX idx_books_title (title),
     INDEX idx_books_category (category),
     INDEX idx_books_publisher (publisher_id)
-    );
-    
+);
