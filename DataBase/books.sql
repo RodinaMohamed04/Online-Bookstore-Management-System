@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS books(
 
     -- foreign key 3ady 
     CONSTRAINT fk_books_publisher
-        FOREIGN KEY (publisher_id) REFERENCES Publisher(publisher_id)
+        FOREIGN KEY (publisher_id) REFERENCES publisher(publisher_id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
 
     -- constrains 3shan at2kd mn valid values
