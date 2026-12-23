@@ -16,43 +16,62 @@ $total_amount = 0;
 
 $start_date = "";
 $end_date = "";
+$error = "";
 
 // check if the form was submitted
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
-    $start_date = $_POST["start_date"];
-    $end_date = $_POST["end_date"];
+    $start_date = $_POST["start_date"] ?? "";
+    $end_date = $_POST["end_date"] ?? "";
 
-    // get total books sold and total sales amount
-    $sql = "
-        SELECT
-            COALESCE(SUM(oi.total_quantity), 0) AS total_books,
-            COALESCE(SUM(co.total_amount), 0) AS total_amount
-        FROM customer_orders co
-        LEFT JOIN (
-            SELECT order_id, SUM(quantity) AS total_quantity
-            FROM order_items
-            GROUP BY order_id
-        ) oi ON co.order_id = oi.order_id
-        WHERE co.payment_status = 'Paid'
-        AND DATE(co.order_date) BETWEEN ? AND ?
-    ";
+    // check if the entered dates are valid
+    $start_obj = DateTime::createFromFormat('!Y-m-d', $start_date);
+    $end_obj = DateTime::createFromFormat('!Y-m-d', $end_date);
 
-    $stmt = $conn->prepare($sql);
+    $valid_start = $start_obj && $start_obj->format('Y-m-d') === $start_date;
+    $valid_end = $end_obj && $end_obj->format('Y-m-d') === $end_date;
 
-    // use the selected dates in the query
-    $stmt->bind_param("ss", $start_date, $end_date);
+    if (!$valid_start || !$valid_end) {
 
-    $stmt->execute();
+        $error = "Please enter valid dates.";
 
-    $result = $stmt->get_result();
-    $report = $result->fetch_assoc();
+    } elseif ($start_date > $end_date) {
 
-    // get the report results
-    $total_books = $report["total_books"];
-    $total_amount = $report["total_amount"];
+        $error = "Start date cannot be after end date.";
 
-    $stmt->close();
+    } else {
+
+        // get total books sold and total sales amount
+        $sql = "
+            SELECT
+                COALESCE(SUM(oi.total_quantity), 0) AS total_books,
+                COALESCE(SUM(co.total_amount), 0) AS total_amount
+            FROM customer_orders co
+            LEFT JOIN (
+                SELECT order_id, SUM(quantity) AS total_quantity
+                FROM order_items
+                GROUP BY order_id
+            ) oi ON co.order_id = oi.order_id
+            WHERE co.payment_status = 'Paid'
+            AND DATE(co.order_date) BETWEEN ? AND ?
+        ";
+
+        $stmt = $conn->prepare($sql);
+
+        // use the selected dates in the query
+        $stmt->bind_param("ss", $start_date, $end_date);
+
+        $stmt->execute();
+
+        $result = $stmt->get_result();
+        $report = $result->fetch_assoc();
+
+        // get the report results
+        $total_books = $report["total_books"];
+        $total_amount = $report["total_amount"];
+
+        $stmt->close();
+    }
 }
 
 ?>
@@ -73,12 +92,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <form method="POST">
 
         <label>Start Date:</label>
-        <input type="date" name="start_date" value="<?php echo htmlspecialchars($start_date); ?>" required>
+        <input type="date" name="start_date"
+            value="<?php echo htmlspecialchars($start_date); ?>" required>
 
         <br><br>
 
         <label>End Date:</label>
-        <input type="date" name="end_date" value="<?php echo htmlspecialchars($end_date); ?>" required>
+        <input type="date" name="end_date"
+            value="<?php echo htmlspecialchars($end_date); ?>" required>
 
         <br><br>
 
@@ -86,7 +107,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     </form>
 
-    <?php if ($_SERVER["REQUEST_METHOD"] == "POST"): ?>
+    <?php if ($error != ""): ?>
+
+        <p><?php echo htmlspecialchars($error); ?></p>
+
+    <?php elseif ($_SERVER["REQUEST_METHOD"] == "POST"): ?>
 
         <!-- display the report results -->
         <h2>Report Results</h2>
@@ -98,6 +123,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <?php endif; ?>
 
     <br>
+
     <a href="../../index.php">Back to Home</a>
 
 </body>

@@ -30,6 +30,11 @@ $sql = "
 
 $result = $conn->query($sql);
 
+// check if the query executed successfully
+if (!$result) {
+    die("Unable to generate the report.");
+}
+
 ?>
 
 <!DOCTYPE html>
@@ -53,7 +58,7 @@ $result = $conn->query($sql);
             <th>Total Purchase Amount</th>
         </tr>
 
-        <?php if ($result && $result->num_rows > 0): ?>
+        <?php if ($result->num_rows > 0): ?>
 
             <?php while ($row = $result->fetch_assoc()): ?>
 

@@ -14,39 +14,71 @@ require_once __DIR__ . "/../../db.php";
 $categories_sql = "SELECT DISTINCT category FROM books ORDER BY category";
 $categories_result = $conn->query($categories_sql);
 
+if (!$categories_result) {
+    die("Unable to load book categories.");
+}
+
 // initialize the selected category
 $selected_category = "";
 
 // initialize the report result
 $result = null;
+$error = "";
 
 // check if the form was submitted
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
-    $selected_category = $_POST["category"];
+    $selected_category = $_POST["category"] ?? "";
 
-    // get the top 3 selling books in the selected category
-    $sql = "
-        SELECT
-            b.book_id,
-            b.title,
-            b.category,
-            SUM(oi.quantity) AS total_sold
-        FROM books b
-        INNER JOIN order_items oi ON b.book_id = oi.book_id
-        INNER JOIN customer_orders co ON oi.order_id = co.order_id
-        WHERE b.category = ?
-        AND co.payment_status = 'Paid'
-        GROUP BY b.book_id, b.title, b.category
-        ORDER BY total_sold DESC
-        LIMIT 3
-    ";
+    // check that the selected category exists
+    $valid_category = false;
 
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("s", $selected_category);
-    $stmt->execute();
+    while ($category = $categories_result->fetch_assoc()) {
+        if ($category["category"] === $selected_category) {
+            $valid_category = true;
+            break;
+        }
+    }
 
-    $result = $stmt->get_result();
+    // run the report only if the category is valid
+    if (!$valid_category) {
+
+        $error = "Please select a valid category.";
+
+    } else {
+
+        // get the top 3 selling books in the selected category
+        $sql = "
+            SELECT
+                b.book_id,
+                b.title,
+                b.category,
+                SUM(oi.quantity) AS total_sold
+            FROM books b
+            INNER JOIN order_items oi ON b.book_id = oi.book_id
+            INNER JOIN customer_orders co ON oi.order_id = co.order_id
+            WHERE b.category = ?
+            AND co.payment_status = 'Paid'
+            GROUP BY b.book_id, b.title, b.category
+            ORDER BY total_sold DESC
+            LIMIT 3
+        ";
+
+        $stmt = $conn->prepare($sql);
+
+        if (!$stmt) {
+            die("Unable to prepare the report.");
+        }
+
+        $stmt->bind_param("s", $selected_category);
+        $stmt->execute();
+
+        $result = $stmt->get_result();
+
+        if (!$result) {
+            die("Unable to generate the report.");
+        }
+    }
 }
 
 ?>
@@ -72,7 +104,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
             <option value="">Choose a category</option>
 
-            <?php while ($category = $categories_result->fetch_assoc()): ?>
+            <?php
+            // reset the categories result to display all categories
+            $categories_result->data_seek(0);
+
+            while ($category = $categories_result->fetch_assoc()):
+            ?>
 
                 <option value="<?php echo htmlspecialchars($category["category"]); ?>"
                     <?php if ($selected_category == $category["category"]) echo "selected"; ?>>
@@ -90,6 +127,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <button type="submit">Generate Report</button>
 
     </form>
+
+    <?php if ($error != ""): ?>
+
+        <p><?php echo htmlspecialchars($error); ?></p>
+
+    <?php endif; ?>
 
     <?php if ($result !== null): ?>
 

@@ -14,34 +14,67 @@ require_once __DIR__ . "/../../db.php";
 $books_sql = "SELECT book_id, title FROM books ORDER BY title";
 $books_result = $conn->query($books_sql);
 
+if (!$books_result) {
+    die("Unable to load books.");
+}
+
 // initialize the selected book
 $selected_book = "";
 
 // initialize the report result
 $order_count = null;
+$error = "";
 
 // check if the form was submitted
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
-    $selected_book = $_POST["book_id"];
+    $selected_book = $_POST["book_id"] ?? "";
 
-    // count publisher replenishment orders for the selected book
-    $sql = "
-        SELECT COUNT(*) AS total_orders
-        FROM publisher_orders
-        WHERE book_id = ?
-    ";
+    // check that the selected book ID is valid
+    $valid_book = false;
 
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("i", $selected_book);
-    $stmt->execute();
+    if (ctype_digit((string)$selected_book) && (int)$selected_book > 0) {
 
-    $result = $stmt->get_result();
-    $report = $result->fetch_assoc();
+        $check_sql = "SELECT book_id FROM books WHERE book_id = ?";
+        $check_stmt = $conn->prepare($check_sql);
+        $check_stmt->bind_param("i", $selected_book);
+        $check_stmt->execute();
 
-    $order_count = $report["total_orders"];
+        $check_result = $check_stmt->get_result();
+        $valid_book = $check_result->num_rows > 0;
 
-    $stmt->close();
+        $check_stmt->close();
+    }
+
+    if (!$valid_book) {
+
+        $error = "Please select a valid book.";
+
+    } else {
+
+        // count publisher replenishment orders for the selected book
+        $sql = "
+            SELECT COUNT(*) AS total_orders
+            FROM publisher_orders
+            WHERE book_id = ?
+        ";
+
+        $stmt = $conn->prepare($sql);
+
+        if (!$stmt) {
+            die("Unable to prepare the report.");
+        }
+
+        $stmt->bind_param("i", $selected_book);
+        $stmt->execute();
+
+        $result = $stmt->get_result();
+        $report = $result->fetch_assoc();
+
+        $order_count = $report["total_orders"];
+
+        $stmt->close();
+    }
 }
 
 ?>
@@ -67,9 +100,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
             <option value="">Choose a book</option>
 
-            <?php while ($book = $books_result->fetch_assoc()): ?>
+            <?php
+            // reset the books result to display all books
+            $books_result->data_seek(0);
 
-                <option value="<?php echo $book["book_id"]; ?>"
+            while ($book = $books_result->fetch_assoc()):
+            ?>
+
+                <option value="<?php echo htmlspecialchars($book["book_id"]); ?>"
                     <?php if ($selected_book == $book["book_id"]) echo "selected"; ?>>
 
                     <?php echo htmlspecialchars($book["title"]); ?>
@@ -86,12 +124,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     </form>
 
+    <?php if ($error != ""): ?>
+
+        <p><?php echo htmlspecialchars($error); ?></p>
+
+    <?php endif; ?>
+
     <?php if ($order_count !== null): ?>
 
         <h2>Report Results</h2>
 
         <p>Total Publisher Replenishment Orders:
-            <?php echo $order_count; ?>
+            <?php echo htmlspecialchars($order_count); ?>
         </p>
 
     <?php endif; ?>
