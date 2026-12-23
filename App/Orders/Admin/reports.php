@@ -1,19 +1,8 @@
-
 <?php
+// same as auth_check.php
+$required_role = "Admin";
 
-session_start();
-
-// check if the user is logged in
-if (!isset($_SESSION["user_id"])) {
-    header("Location: ../../Authentication/login.php");
-    exit();
-}
-
-// only Admin can access this page
-if ($_SESSION["role"] !== "Admin") {
-    header("Location: ../../index.php");
-    exit();
-}
+require_once __DIR__ . "/../../includes/auth_check.php";
 
 ?>
 

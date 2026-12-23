@@ -2,6 +2,11 @@
 
 session_start();
 
+if (isset($_SESSION["user_id"])) {
+    header("Location: ../index.php");
+    exit();
+}
+
 require_once "../db.php";
 
 $message = "";
@@ -45,13 +50,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $_SESSION["role"] = $user["role"];
 
                // redirect based on role
-                if ($user["role"] == "Admin") {
                 header("Location: ../index.php");
                 exit();
-                } else {
-                header("Location: ../index.php");
-                exit();
-                }
 
             } else {
 
@@ -75,6 +75,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <html>
 
 <head>
+    <link rel="stylesheet" href="../assets/style.css">
     <title>Login</title>
     <meta charset="UTF-8">
 </head>

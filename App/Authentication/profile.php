@@ -1,14 +1,7 @@
 <?php
 
-session_start();
-
-require_once "../db.php";
-
-// Check if user is logged in
-if (!isset($_SESSION["user_id"])) {
-    header("Location: login.php");
-    exit();
-}
+require_once __DIR__ . "/../includes/auth_check.php";
+require_once __DIR__ . "/../db.php";
 
 $user_id = $_SESSION["user_id"];
 
@@ -185,6 +178,7 @@ $stmt->close();
 <html>
 
 <head>
+    <link rel="stylesheet" href="../assets/style.css">
     <title>My Profile</title>
     <meta charset="UTF-8">
 </head>
@@ -277,7 +271,9 @@ $stmt->close();
 
     <hr>
 
-    <a href="logout.php">Logout</a>
+    <form method="POST" action="logout.php">
+    <button type="submit">Logout</button>
+    </form>
 
 </body>
 </html>

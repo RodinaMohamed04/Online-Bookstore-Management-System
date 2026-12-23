@@ -1,9 +1,8 @@
-
 <?php
 
 session_start();
 
-// check if the user is logged in
+// Check if the user is logged in
 if (!isset($_SESSION["user_id"])) {
     header("Location: Authentication/login.php");
     exit();
@@ -14,43 +13,65 @@ $role = $_SESSION["role"];
 
 ?>
 
+
 <!DOCTYPE html>
 <html>
 <head>
     <title>Maktabat Handasa</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="assets/style.css">
 </head>
 
 <body>
 
-    <h1>Welcome to Maktabat Handasa</h1>
+    <div class="container">
 
-    <h2>Hello, <?php echo htmlspecialchars($username); ?>!</h2>
+        <h1>Welcome to Maktabat Handasa</h1>
 
-    <p>Your role: <?php echo htmlspecialchars($role); ?></p>
+        <h2>
+            Hello, <?php echo htmlspecialchars($username); ?>!
+        </h2>
 
-    <?php if ($role == "Admin") { ?>
+        <p>
+            Role:
+            <?php echo htmlspecialchars($role); ?>
+        </p>
 
-        <h3>Admin Menu</h3>
+        <?php if ($role === "Admin") { ?>
 
-        <a href="Orders/Admin/reports.php">Admin Reports</a>
+            <h3>Admin Dashboard</h3>
 
-    <?php } else { ?>
+            <a href="Books/index.php">Manage / Browse Books</a>
 
-        <h3>Customer Menu</h3>
+            <a href="Orders/publisher_orders.php">
+                Publisher Orders
+            </a>
 
-        <a href="Books/index.php">Browse Books</a>
-        <br>
+            <a href="Orders/Admin/reports.php">
+                Admin Reports
+            </a>
 
-        <a href="Cart/view_cart.php">My Cart</a>
+        <?php } else { ?>
 
-    <?php } ?>
+            <h3>Customer Dashboard</h3>
 
-    <br><br>
+            <a href="Books/index.php">Browse Books</a>
 
-    <a href="Authentication/profile.php">My Profile</a>
-    <br>
+            <a href="Cart/view_cart.php">My Cart</a>
 
-    <a href="Authentication/logout.php">Logout</a>
+            <a href="Orders/order_history.php">
+                My Order History
+            </a>
+
+        <?php } ?>
+
+        <a href="Authentication/profile.php">My Profile</a>
+
+        <form method="POST" action="Authentication/logout.php">
+            <button type="submit">Logout</button>
+        </form>
+
+    </div>
 
 </body>
 </html>

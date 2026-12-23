@@ -37,6 +37,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $message = "Passwords do not match.";
     }
 
+    elseif (strlen($password) < 8) {
+    $message = "Password must be at least 8 characters.";
+    }
+
     else {
 
         // Check if username or email already exists
@@ -94,6 +98,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <!DOCTYPE html>
 <html>
 <head>
+    <link rel="stylesheet" href="../assets/style.css">
     <title>Customer Registration</title>
     <meta charset="UTF-8">
 </head>

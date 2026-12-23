@@ -1,11 +1,5 @@
-
 <?php
-
-// same prev steps
-// only customers can access the books page
-$required_role = "Customer";
-
-// check if the customer is logged in
+// The page is accessible to both Admin and Customer
 require_once __DIR__ . "/../includes/auth_check.php";
 
 // connect to the database
