@@ -44,14 +44,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $_SESSION["username"] = $user["username"];
                 $_SESSION["role"] = $user["role"];
 
-                // Redirect based on role
-               /* if ($user["role"] == "Admin") {
-                    header("Location: ../admin/dashboard.php");
-                    exit();
+               // redirect based on role
+                if ($user["role"] == "Admin") {
+                header("Location: ../index.php");
+                exit();
                 } else {
-                    header("Location: ../index.php");
-                    exit();
-                }*/
+                header("Location: ../index.php");
+                exit();
+                }
 
             } else {
 

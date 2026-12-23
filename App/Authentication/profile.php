@@ -126,7 +126,7 @@ if (isset($_POST["change_password"])) {
     } elseif (strlen($new_password) < 8) {
 
     $message = "Password must be at least 8 characters.";
-    else {
+    } else {
 
         // Hash the new password
         $new_password_hash = password_hash($new_password, PASSWORD_DEFAULT);

@@ -23,5 +23,5 @@ CREATE TABLE IF NOT EXISTS Order_Items (
         FOREIGN KEY (book_id)
         REFERENCES books(book_id)
         ON UPDATE CASCADE
-        ON DELETE RESTRICTs
+        ON DELETE RESTRICT
 );

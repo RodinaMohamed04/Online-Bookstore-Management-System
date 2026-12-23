@@ -1,7 +1,7 @@
 
 USE OnlineBookstore;
 
---bn8ir el 3lama ; 3la 4an trigger fyha // hya el nhaya msh ;
+-- bn8ir el 3lama ; 3la 4an trigger fyha // hya el nhaya msh ;
 DELIMITER //
 
 CREATE TRIGGER after_publisher_order_confirm
