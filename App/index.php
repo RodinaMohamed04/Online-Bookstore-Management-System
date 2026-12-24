@@ -80,6 +80,6 @@ unset($_SESSION["success_message"]);
         </form>
 
     </div>
-
+<script src="../assets/click.js"></script>
 </body>
 </html>

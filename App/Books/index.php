@@ -283,7 +283,7 @@ $result = $stmt->get_result();
     <?php endif; ?>
 
     <a href="../index.php">Back to Home</a>
-
+<script src="../assets/click.js"></script>
 </body>
 </html>
 

@@ -108,6 +108,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         Don't have an account?
         <a href="register.php">Register here</a>
     </p>
-
+<script src="../assets/click.js"></script>
 </body>
 </html>

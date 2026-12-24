@@ -177,6 +177,6 @@ $stmt->close();
         <a href="../Orders/checkout.php">Proceed to Checkout</a>
 
     <?php endif; ?>
-
+<script src="../assets/click.js"></script>
 </body>
 </html>

@@ -135,6 +135,6 @@ $stmt->close();
     <a href="../index.php">Back to Home</a>
 
 </div>
-
+<script src="../assets/click.js"></script>
 </body>
 </html>

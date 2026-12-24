@@ -157,6 +157,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <a href="login.php">Login here</a>
     </p>
 <script src="../assets/validations.js"></script>
-
+<script src="../assets/click.js"></script>
 </body>
 </html>

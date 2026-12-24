@@ -583,3 +583,80 @@ th {
 @media (prefers-reduced-motion: reduce) {
     html::before { animation: none; }
 }
+
+
+/* ===== Watercolor-style snowman with smaller Christmas hat, walking left to right ===== */
+html::after {
+    content: "";
+    position: fixed;
+    bottom: 0;
+    left: -110px;
+    width: 90px;
+    height: 135px;
+    z-index: 2;
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 150'%3E%3Cdefs%3E%3CradialGradient id='b' cx='40%25' cy='35%25' r='70%25'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23d6e0e8'/%3E%3C/radialGradient%3E%3CradialGradient id='h' cx='40%25' cy='30%25' r='70%25'%3E%3Cstop offset='0' stop-color='%23e8413f'/%3E%3Cstop offset='1' stop-color='%23b11a22'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='114' r='34' fill='url(%23b)' stroke='%23b8c7d2' stroke-width='1.2'/%3E%3Cellipse cx='60' cy='130' rx='24' ry='12' fill='%23c4d2de' opacity='.35'/%3E%3Ccircle cx='50' cy='64' r='25' fill='url(%23b)' stroke='%23b8c7d2' stroke-width='1.2'/%3E%3Cg transform='translate(50 52) scale(.8) translate(-50 -52)'%3E%3Cpath d='M28 44 C18 30 22 8 50 4 C70 2 76 20 74 42 Z' fill='url(%23h)'/%3E%3Cpath d='M30 14 C16 18 12 30 13 40' stroke='%23c81e25' stroke-width='9' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='13' cy='44' r='6.5' fill='url(%23b)' stroke='%23b8c7d2' stroke-width='1'/%3E%3Cpath d='M25 40 Q50 30 76 40 L76 52 Q50 60 25 52 Z' fill='%23f4f7fa' stroke='%23b8c7d2' stroke-width='1'/%3E%3C/g%3E%3Cellipse cx='42' cy='61' rx='1.9' ry='2.5' fill='%23222'/%3E%3Cellipse cx='59' cy='58' rx='1.7' ry='2.2' fill='%23222'/%3E%3Ccircle cx='38' cy='69' r='4' fill='%23f2a0a0' opacity='.6'/%3E%3Ccircle cx='65' cy='68' r='4' fill='%23f2a0a0' opacity='.6'/%3E%3Cpath d='M50 65 Q60 61 70 60 Q62 67 50 67 Z' fill='%23f07a1e'/%3E%3Cpath d='M28 80 Q50 90 74 79 L75 88 Q50 98 27 89 Z' fill='url(%23h)'/%3E%3Cpath d='M28 86 L40 90 L36 122 L24 120 Z' fill='url(%23h)'/%3E%3Cpath d='M24 120 L36 122 L35 127 L23 125 Z' fill='%23a01820'/%3E%3Ccircle cx='54' cy='100' r='3.2' fill='%23222'/%3E%3Ccircle cx='48' cy='118' r='3.2' fill='%23222'/%3E%3C/svg%3E") no-repeat center bottom / contain;
+    animation: snowman-walk 18s linear infinite;
+}
+
+@keyframes snowman-walk {
+    from { left: -110px; }
+    to   { left: calc(100% + 20px); }
+}
+
+/* hide on phones so it doesn't cover content */
+@media (max-width: 700px) {
+    html::after { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html::after { animation: none; left: calc(100% - 120px); }
+}
+
+
+
+
+
+
+/* ===== Christmas lights with curved swags, red bow, twinkle, and title sparkle ===== */
+html::before {
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40'%3E%3Cpath d='M30 22 C22 8 6 4 4 14 C2 24 20 28 30 22 Z' fill='%23d61f26'/%3E%3Cpath d='M30 22 C38 8 54 4 56 14 C58 24 40 28 30 22 Z' fill='%23d61f26'/%3E%3Cpath d='M28 24 L21 38 L26 36 L30 39 L31 26 Z' fill='%23a8141b'/%3E%3Cpath d='M32 24 L39 38 L34 36 L30 39 L29 26 Z' fill='%23a8141b'/%3E%3Ccircle cx='30' cy='21' r='4.5' fill='%23ff3b3b'/%3E%3Ccircle cx='28.5' cy='19.5' r='1.3' fill='%23ffb3b3' opacity='.8'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40'%3E%3Cpath d='M0 4 Q100 36 200 4' stroke='%232b2b2b' stroke-width='2' fill='none'/%3E%3Crect x='37' y='12' width='6' height='4' fill='%232b2b2b'/%3E%3Ccircle cx='40' cy='19' r='4.5' fill='%23ff4d4d'/%3E%3Ccircle cx='38.5' cy='17.5' r='1.3' fill='%23fff' opacity='.8'/%3E%3Crect x='77' y='17.4' width='6' height='4' fill='%232b2b2b'/%3E%3Ccircle cx='80' cy='24.4' r='4.5' fill='%23ffd54a'/%3E%3Ccircle cx='78.5' cy='22.9' r='1.3' fill='%23fff' opacity='.8'/%3E%3Crect x='117' y='17.4' width='6' height='4' fill='%232b2b2b'/%3E%3Ccircle cx='120' cy='24.4' r='4.5' fill='%234cff8a'/%3E%3Ccircle cx='118.5' cy='22.9' r='1.3' fill='%23fff' opacity='.8'/%3E%3Crect x='157' y='12' width='6' height='4' fill='%232b2b2b'/%3E%3Ccircle cx='160' cy='19' r='4.5' fill='%234da6ff'/%3E%3Ccircle cx='158.5' cy='17.5' r='1.3' fill='%23fff' opacity='.8'/%3E%3C/svg%3E"),
+        radial-gradient(2px 2px at 20% 30%, #fff, transparent),
+        radial-gradient(3px 3px at 60% 70%, var(--snow), transparent),
+        radial-gradient(2px 2px at 85% 15%, #fff, transparent),
+        radial-gradient(2.5px 2.5px at 40% 85%, var(--snow), transparent);
+    background-size: 60px 40px, 200px 40px, 220px 220px, 300px 300px, 260px 260px, 340px 340px;
+    background-repeat: no-repeat, repeat-x, repeat, repeat, repeat, repeat;
+    background-position: calc(50% - 30px) 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+    filter: drop-shadow(0 0 3px rgba(255, 220, 120, .6));
+    animation: snowfall 22s linear infinite, twinkle 2s ease-in-out infinite alternate;
+}
+
+/* bow and lights stay still, only the snow moves */
+@keyframes snowfall {
+    from { background-position: calc(50% - 30px) 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+    to   { background-position: calc(50% - 30px) 0, 0 0, 0 700px, 0 900px, 0 600px, 0 800px; }
+}
+
+/* gentle blink for the whole string */
+@keyframes twinkle {
+    from { opacity: .7; }
+    to   { opacity: 1; }
+}
+
+/* titles pulse like sparkles */
+h1 {
+    animation: title-glow 3s ease-in-out infinite alternate;
+}
+
+@keyframes title-glow {
+    from { text-shadow: 0 0 8px rgba(212, 173, 85, .3); }
+    to   { text-shadow: 0 0 18px rgba(255, 220, 120, .8), 0 0 4px #fff; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html::before { animation: none; }
+    h1 { animation: none; }
+}

@@ -351,6 +351,6 @@ $stmt->close();
     <?php endif; ?>
 
 </div>
-
+<script src="../assets/click.js"></script>
 </body>
 </html>

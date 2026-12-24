@@ -206,6 +206,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <br>
 
     <a href="index.php">Back to Books</a>
-
+<script src="../assets/click.js"></script>
 </body>
 </html>

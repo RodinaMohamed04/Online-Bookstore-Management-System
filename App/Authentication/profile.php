@@ -280,6 +280,6 @@ $stmt->close();
     <form method="POST" action="logout.php">
     <button type="submit">Logout</button>
     </form>
-
+<script src="../assets/click.js"></script>
 </body>
 </html>
