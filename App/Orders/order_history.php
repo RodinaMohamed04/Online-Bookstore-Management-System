@@ -1,4 +1,3 @@
-
 <?php
 $required_role = "Customer";
 require_once "../includes/auth_check.php";
@@ -63,3 +62,79 @@ while ($row = $result->fetch_assoc()) {
 
 $stmt->close();
 ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Order History</title>
+    <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>My Order History</h1>
+
+    <?php if (empty($orders)): ?>
+
+        <p>You have not placed any orders yet.</p>
+
+    <?php else: ?>
+
+        <?php foreach ($orders as $order): ?>
+
+            <div class="order-card">
+
+                <h3>Order #<?= htmlspecialchars($order["order_id"]) ?></h3>
+
+                <p>
+                    Date: <?= htmlspecialchars($order["order_date"]) ?>
+                    &nbsp;|&nbsp;
+                    Status: <?= htmlspecialchars($order["payment_status"]) ?>
+                </p>
+
+                <?php if (empty($order["items"])): ?>
+
+                    <p>No items found for this order.</p>
+
+                <?php else: ?>
+
+                    <table border="1" cellpadding="8">
+                        <tr>
+                            <th>Book</th>
+                            <th>ISBN</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Line Total</th>
+                        </tr>
+
+                        <?php foreach ($order["items"] as $item): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($item["title"]) ?></td>
+                                <td><?= htmlspecialchars($item["ISBN"]) ?></td>
+                                <td><?= htmlspecialchars($item["quantity"]) ?></td>
+                                <td><?= number_format($item["unit_price"], 2) ?></td>
+                                <td>
+                                    <?= number_format($item["unit_price"] * $item["quantity"], 2) ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </table>
+
+                <?php endif; ?>
+
+                <h4>Order Total: <?= number_format($order["total_amount"], 2) ?></h4>
+
+            </div>
+
+        <?php endforeach; ?>
+
+    <?php endif; ?>
+
+    <br>
+    <a href="../index.php">Back to Home</a>
+
+</div>
+
+</body>
+</html>
