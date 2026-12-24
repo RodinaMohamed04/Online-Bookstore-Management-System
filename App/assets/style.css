@@ -535,11 +535,7 @@ h1 {
     text-shadow: 0 0 14px rgba(212, 173, 85, .45);
 }
 
-/* star instead of the ornament under the title */
-h1::after {
-    content: "\2605";
-    color: #d4ad55;
-}
+
 
 /* holly-green frame on the parchment cards */
 .container {
