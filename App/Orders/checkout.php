@@ -279,14 +279,13 @@ $stmt->close();
 
     <?php if ($order_success): ?>
 
-        <h2>Order Placed Successfully!</h2>
-        <p><?= htmlspecialchars($payment_error) ?></p>
+        <div class="success-message"><?= htmlspecialchars($payment_error) ?></div>
         <a href="order_history.php">View My Orders</a>
 
     <?php else: ?>
 
         <?php if (!empty($payment_error)): ?>
-            <p style="color:red;"><?= htmlspecialchars($payment_error) ?></p>
+            <div class="error-message"><?= htmlspecialchars($payment_error) ?></div>
         <?php endif; ?>
 
         <?php if (empty($cart_items)): ?>

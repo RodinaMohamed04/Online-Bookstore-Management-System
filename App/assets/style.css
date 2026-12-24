@@ -407,3 +407,93 @@ body > a[href="pending_publisher_orders.php"] {
     border: 1px solid var(--gold);
     border-radius: 3px;
 }
+/*  checkout, order history, publisher orders  */
+
+/* messages */
+.success-message::before {
+    content: "\2766";
+    color: var(--gold);
+    margin-right: 8px;
+}
+
+.error-message {
+    margin: 18px 0;
+    padding: 12px 18px;
+    text-align: left;
+    font-style: italic;
+    color: var(--burgundy-dark);
+    background: #f6dede;
+    border: 1px solid #a0474f;
+    border-left: 6px solid var(--burgundy);
+    border-radius: 3px;
+}
+
+/* ink stamps for statuses */
+.stamp {
+    display: inline-block;
+    padding: 2px 12px;
+    font: 700 .72rem "Cinzel", Georgia, serif;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--burgundy);
+    border: 2px solid currentColor;
+    border-radius: 3px;
+    transform: rotate(-3deg);
+    opacity: .85;
+    mix-blend-mode: multiply;
+    white-space: nowrap;
+}
+.stamp.paid,
+.stamp.confirmed { color: var(--green); }
+.stamp.pending   { color: #8a6a3b; border-style: dashed; }
+
+/* order history: each order is a ledger page */
+.order-card {
+    margin: 28px 0;
+    padding: 26px 26px 20px;
+    text-align: left;
+    background:
+        repeating-linear-gradient(to bottom, transparent 0 31px, rgba(139, 101, 45, .16) 31px 32px),
+        var(--parchment);
+    border: 1px solid #b59d6a;
+    border-left: 8px solid var(--burgundy);
+    box-shadow: inset 0 0 30px rgba(139, 101, 45, .18), 3px 4px 10px rgba(46, 33, 24, .25);
+}
+.order-card h3 {
+    margin: 0 0 6px;
+    padding-bottom: 8px;
+    text-align: left;
+    border-bottom: 3px double var(--gold);
+}
+.order-card p {
+    margin: 8px 0;
+    font-style: italic;
+}
+.order-card table { margin-top: 10px; }
+.order-card h4 {
+    margin: 16px 0 0;
+    text-align: right;
+    font-family: "Cinzel", Georgia, serif;
+    color: var(--green);
+}
+.order-card h4::before {
+    content: "\2766  ";
+    color: var(--gold);
+}
+
+/* checkout: payment slip */
+.container > form[action="checkout.php"] {
+    margin-top: 20px;
+    padding: 22px;
+    background: rgba(255, 250, 234, .6);
+    border: 1px dashed var(--gold);
+}
+.container > form[action="checkout.php"] input[name="card_number"],
+.container > form[action="checkout.php"] input[name="expiry_date"] {
+    font-family: "Courier New", monospace;
+    letter-spacing: .12em;
+}
+
+/* tables: alternate ledger rows and keep form buttons tidy */
+table tr:nth-child(even) td { background: rgba(184, 147, 63, .12); }
+td form { margin: 0; }

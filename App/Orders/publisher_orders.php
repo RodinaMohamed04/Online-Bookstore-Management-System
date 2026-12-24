@@ -69,7 +69,7 @@ $result = $conn->query($sql);
                 <td><?= htmlspecialchars($order["publisher_name"]) ?></td>
                 <td><?= htmlspecialchars($order["quantity"]) ?></td>
                 <td><?= htmlspecialchars($order["order_date"]) ?></td>
-                <td><?= htmlspecialchars($order["status"]) ?></td>
+                <td><span class="stamp <?= strtolower($order["status"]) ?>"><?= htmlspecialchars($order["status"]) ?></span></td>
                 <td>
                     <?php if ($order["status"] === "Pending"): ?>
                         <form method="POST">
@@ -86,6 +86,8 @@ $result = $conn->query($sql);
             </tr>
         <?php endwhile; ?>
     </table>
+    <br>
+    <a href="../index.php">Back to Home</a>
 
 </body>
 </html>

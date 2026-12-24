@@ -90,7 +90,7 @@ $stmt->close();
                 <p>
                     Date: <?= htmlspecialchars($order["order_date"]) ?>
                     &nbsp;|&nbsp;
-                    Status: <?= htmlspecialchars($order["payment_status"]) ?>
+                    Status: <span class="stamp <?= strtolower($order["payment_status"]) ?>"><?= htmlspecialchars($order["payment_status"]) ?></span>
                 </p>
 
                 <?php if (empty($order["items"])): ?>
