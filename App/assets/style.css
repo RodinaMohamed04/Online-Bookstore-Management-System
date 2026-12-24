@@ -249,3 +249,14 @@ body:has(form[action="profile.php"]) hr {
 @media (prefers-reduced-motion: reduce) {
     body::after { display: none; }
 }
+
+.success-message {
+    background-color: #e4f1e7;
+    color: #173f30;
+    border: 1px solid #6b9b78;
+    padding: 12px 20px;
+    margin: 20px auto;
+    border-radius: 6px;
+    font-weight: bold;
+    text-align: center;
+}

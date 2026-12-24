@@ -11,6 +11,9 @@ if (!isset($_SESSION["user_id"])) {
 $username = $_SESSION["username"];
 $role = $_SESSION["role"];
 
+$success_message = $_SESSION["success_message"] ?? "";
+unset($_SESSION["success_message"]);
+
 ?>
 
 
@@ -18,6 +21,11 @@ $role = $_SESSION["role"];
 <html>
 <head>
     <title>Maktabat Handasa</title>
+    <?php if (!empty($success_message)) { ?>
+    <p class="success-message">
+        <?php echo htmlspecialchars($success_message); ?>
+    </p>
+    <?php } ?>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="assets/style.css">
 </head>

@@ -68,7 +68,11 @@ if (isset($_POST["update_profile"])) {
             );
 
             if ($update_stmt->execute()) {
-                $message = "Profile updated successfully!";
+                $update_stmt->close();
+                $_SESSION["success_message"] = "Profile updated successfully!";
+                header("Location: ../index.php");
+                exit();
+
             } else {
                 $message = "Failed to update profile.";
             }
@@ -138,7 +142,9 @@ if (isset($_POST["change_password"])) {
         );
 
         if ($update_password_stmt->execute()) {
-            $message = "Password changed successfully!";
+            $_SESSION["success_message"] = "Password changed successfully!";
+            header("Location: ../index.php");
+            exit();
         } else {
             $message = "Failed to change password.";
         }
