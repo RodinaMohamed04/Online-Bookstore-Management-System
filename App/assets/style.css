@@ -497,3 +497,89 @@ body > a[href="pending_publisher_orders.php"] {
 /* tables: alternate ledger rows and keep form buttons tidy */
 table tr:nth-child(even) td { background: rgba(184, 147, 63, .12); }
 td form { margin: 0; }
+
+
+
+/* ===== Christmas layer ===== */
+
+:root {
+    --burgundy: #8b1e24;
+    --burgundy-dark: #5c0f14;
+    --holly: #1f5c3a;
+    --snow: #fdf8ee;
+}
+
+/* falling snow over the whole page (ignores clicks) */
+html::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-image:
+        radial-gradient(2px 2px at 20% 30%, #fff, transparent),
+        radial-gradient(3px 3px at 60% 70%, var(--snow), transparent),
+        radial-gradient(2px 2px at 85% 15%, #fff, transparent),
+        radial-gradient(2.5px 2.5px at 40% 85%, var(--snow), transparent);
+    background-size: 220px 220px, 300px 300px, 260px 260px, 340px 340px;
+    opacity: .75;
+    animation: snowfall 22s linear infinite;
+}
+
+@keyframes snowfall {
+    to { background-position: 0 700px, 0 900px, 0 600px, 0 800px; }
+}
+
+/* warm gold glow on the big titles */
+h1 {
+    text-shadow: 0 0 14px rgba(212, 173, 85, .45);
+}
+
+/* star instead of the ornament under the title */
+h1::after {
+    content: "\2605";
+    color: #d4ad55;
+}
+
+/* holly-green frame on the parchment cards */
+.container {
+    outline-color: var(--holly);
+}
+
+/* gold lights along the top edge of every card */
+.container {
+    position: relative;
+}
+.container::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 24px;
+    right: 24px;
+    height: 10px;
+    pointer-events: none;
+    background:
+        radial-gradient(circle, #d4ad55 0 3px, transparent 4px) 0 0 / 26px 10px repeat-x,
+        radial-gradient(circle, #c0392b 0 3px, transparent 4px) 13px 0 / 26px 10px repeat-x;
+    opacity: .9;
+}
+
+/* table headers in holly green with a red underline */
+th {
+    background: var(--holly);
+    border-bottom: 3px solid #b3261e;
+}
+
+/* the stamps: red for paid, holly for confirmed */
+.stamp.paid,
+.stamp.confirmed { color: var(--holly); }
+.stamp.pending   { color: #8b1e24; }
+
+/* order cards get a red left border */
+.order-card {
+    border-left-color: #8b1e24;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html::before { animation: none; }
+}
