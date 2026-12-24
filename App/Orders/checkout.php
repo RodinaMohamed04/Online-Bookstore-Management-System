@@ -1,9 +1,7 @@
-
 <?php
 $required_role = "Customer";
 require_once "../includes/auth_check.php";
 require_once "../db.php";
-
 
 // Validate credit card number using Luhn Algorithm
 function isValidCardNumber($cardNumber) {
@@ -45,14 +43,13 @@ function isValidExpiryDate($expiryDate) {
     $month = (int) $matches[1];
     $year = 2000 + (int) $matches[2];
 
-    $expiry = DateTime::createFromFormat(
-        '!Y-n-t',
-        "$year-$month-" . cal_days_in_month(CAL_GREGORIAN, $month, $year)
-    );
+    // Create a DateTime object for the last day of the expiry month
+    $expiry = new DateTime("$year-$month-01");
+    $expiry->modify('last day of this month');
+    $expiry->setTime(23, 59, 59);
 
-    return $expiry && $expiry >= new DateTime('today');
+    return $expiry >= new DateTime('now');
 }
-
 
 $user_id = $_SESSION["user_id"];
 
@@ -69,166 +66,165 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["place_order"])) {
     } elseif (!isValidExpiryDate($expiry_date)) {
         $payment_error = "Invalid or expired card date.";
     } else {
-    $payment_error = "Card validation successful!";
 
-    // Start database transaction
-    $conn->begin_transaction();
+        $conn->begin_transaction();
 
-    try {
+        try {
 
-        // Lock cart books and re-check available stock
-        $sql = "
-            SELECT
-                b.book_id,
-                b.ISBN,
-                b.title,
-                b.selling_price,
-                b.stock_quantity,
-                ci.quantity
-            FROM Shopping_Carts sc
-            JOIN Cart_Items ci ON sc.cart_id = ci.cart_id
-            JOIN books b ON ci.ISBN = b.ISBN
-            WHERE sc.customer_id = ?
-            FOR UPDATE
-        ";
+            // Lock cart books and re-check available stock
+            $sql = "
+                SELECT
+                    b.book_id,
+                    b.ISBN,
+                    b.title,
+                    b.selling_price,
+                    b.stock_quantity,
+                    ci.quantity
+                FROM Shopping_Carts sc
+                JOIN Cart_Items ci ON sc.cart_id = ci.cart_id
+                JOIN books b ON ci.ISBN = b.ISBN
+                WHERE sc.customer_id = ?
+                FOR UPDATE
+            ";
 
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param("i", $user_id);
-        $stmt->execute();
+            $stmt = $conn->prepare($sql);
+            $stmt->bind_param("i", $user_id);
+            $stmt->execute();
 
-        $result = $stmt->get_result();
-        $checkout_items = $result->fetch_all(MYSQLI_ASSOC);
+            $result = $stmt->get_result();
+            $checkout_items = $result->fetch_all(MYSQLI_ASSOC);
 
-        $stmt->close();
+            $stmt->close();
 
-        if (empty($checkout_items)) {
-            throw new Exception("Your shopping cart is empty.");
-        }
-        // Validate stock again while rows are locked
-        foreach ($checkout_items as $item) {
-
-            if ($item["quantity"] <= 0) {
-                throw new Exception(
-                    "Invalid quantity for book: " . $item["title"]
-                );
+            if (empty($checkout_items)) {
+                throw new Exception("Your shopping cart is empty.");
             }
 
-            if ($item["quantity"] > $item["stock_quantity"]) {
-                throw new Exception(
-                    "Insufficient stock for book: " . $item["title"]
-                );
+            // Validate stock again while rows are locked
+            foreach ($checkout_items as $item) {
+
+                if ($item["quantity"] <= 0) {
+                    throw new Exception(
+                        "Invalid quantity for book: " . $item["title"]
+                    );
+                }
+
+                if ($item["quantity"] > $item["stock_quantity"]) {
+                    throw new Exception(
+                        "Insufficient stock for book: " . $item["title"]
+                    );
+                }
             }
-        }
-                // Calculate the final order total using locked database values
-        $total_amount = 0;
 
-        foreach ($checkout_items as $item) {
-            $total_amount += $item["selling_price"] * $item["quantity"];
-        }
+            // Calculate the final order total using locked database values
+            $total_amount = 0;
 
-        // Create customer order
-        $sql = "
-            INSERT INTO Customer_Orders
-                (user_id, total_amount, payment_status)
-            VALUES (?, ?, 'Paid')
-        ";
-
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param("id", $user_id, $total_amount);
-        $stmt->execute();
-
-        // Get the newly created order ID
-        $order_id = $conn->insert_id;
-
-        $stmt->close();
-        // Prepare statement to insert order items
-        $sql = "
-            INSERT INTO Order_Items
-                (order_id, book_id, quantity, unit_price)
-            VALUES (?, ?, ?, ?)
-        ";
-
-        $item_stmt = $conn->prepare($sql);
-
-        foreach ($checkout_items as $item) {
-
-            $book_id = $item["book_id"];
-            $quantity = $item["quantity"];
-            $unit_price = $item["selling_price"];
-
-            $item_stmt->bind_param(
-                "iiid",
-                $order_id,
-                $book_id,
-                $quantity,
-                $unit_price
-            );
-
-            $item_stmt->execute();
-        }
-
-        $item_stmt->close();
-        // Deduct purchased quantities from book stock
-        $sql = "
-            UPDATE books
-            SET stock_quantity = stock_quantity - ?
-            WHERE book_id = ? AND stock_quantity >= ?
-        ";
-
-        $stock_stmt = $conn->prepare($sql);
-
-        foreach ($checkout_items as $item) {
-
-            $quantity = $item["quantity"];
-            $book_id = $item["book_id"];
-
-            $stock_stmt->bind_param(
-                "iii",
-                $quantity,
-                $book_id,
-                $quantity
-            );
-
-            $stock_stmt->execute();
-
-            if ($stock_stmt->affected_rows !== 1) {
-                throw new Exception(
-                    "Failed to update stock for book: " . $item["title"]
-                );
+            foreach ($checkout_items as $item) {
+                $total_amount += $item["selling_price"] * $item["quantity"];
             }
+
+            // Create customer order
+            $sql = "
+                INSERT INTO Customer_Orders
+                    (user_id, total_amount, payment_status)
+                VALUES (?, ?, 'Paid')
+            ";
+
+            $stmt = $conn->prepare($sql);
+            $stmt->bind_param("id", $user_id, $total_amount);
+            $stmt->execute();
+
+            // Get the newly created order ID
+            $order_id = $conn->insert_id;
+
+            $stmt->close();
+
+            // Insert order items
+            $sql = "
+                INSERT INTO Order_Items
+                    (order_id, book_id, quantity, unit_price)
+                VALUES (?, ?, ?, ?)
+            ";
+
+            $item_stmt = $conn->prepare($sql);
+
+            foreach ($checkout_items as $item) {
+
+                $book_id = $item["book_id"];
+                $quantity = $item["quantity"];
+                $unit_price = $item["selling_price"];
+
+                $item_stmt->bind_param(
+                    "iiid",
+                    $order_id,
+                    $book_id,
+                    $quantity,
+                    $unit_price
+                );
+
+                $item_stmt->execute();
+            }
+
+            $item_stmt->close();
+
+            // Deduct purchased quantities from book stock
+            $sql = "
+                UPDATE books
+                SET stock_quantity = stock_quantity - ?
+                WHERE book_id = ? AND stock_quantity >= ?
+            ";
+
+            $stock_stmt = $conn->prepare($sql);
+
+            foreach ($checkout_items as $item) {
+
+                $quantity = $item["quantity"];
+                $book_id = $item["book_id"];
+
+                $stock_stmt->bind_param(
+                    "iii",
+                    $quantity,
+                    $book_id,
+                    $quantity
+                );
+
+                $stock_stmt->execute();
+
+                if ($stock_stmt->affected_rows !== 1) {
+                    throw new Exception(
+                        "Failed to update stock for book: " . $item["title"]
+                    );
+                }
+            }
+
+            $stock_stmt->close();
+
+            // Clear customer's cart after successful checkout
+            $sql = "
+                DELETE ci
+                FROM Cart_Items ci
+                JOIN Shopping_Carts sc ON ci.cart_id = sc.cart_id
+                WHERE sc.customer_id = ?
+            ";
+
+            $stmt = $conn->prepare($sql);
+            $stmt->bind_param("i", $user_id);
+            $stmt->execute();
+            $stmt->close();
+
+            $conn->commit();
+
+            $payment_error = "Order placed successfully! Order ID: " . $order_id;
+            $order_success = true;
+
+        } catch (Exception $e) {
+            $conn->rollback();
+            $payment_error = $e->getMessage();
         }
-
-        $stock_stmt->close();
-
-        // Clear customer's cart after successful checkout
-        $sql = "
-            DELETE ci
-            FROM Cart_Items ci
-            JOIN Shopping_Carts sc ON ci.cart_id = sc.cart_id
-            WHERE sc.customer_id = ?
-        ";
-
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param("i", $user_id);
-        $stmt->execute();
-        $stmt->close();
-
-        // Commit all checkout operations
-        $conn->commit();
-
-        $payment_error = "Order placed successfully! Order ID: " . $order_id;
-        $order_success = true;
-
-        // We'll continue processing the order in the next step.
-
-    } catch (Exception $e) {
-        $conn->rollback();
-        $payment_error = $e->getMessage();
     }
 }
-}
 
-// Get customer's cart items
+// Get customer's cart items (after any checkout attempt)
 $sql = "
     SELECT
         b.book_id,
@@ -257,78 +253,105 @@ while ($item = $result->fetch_assoc()) {
 
     $item["subtotal"] = $item["selling_price"] * $item["quantity"];
 
-    // Validate requested quantity
     if ($item["quantity"] <= 0) {
-
         $stock_errors[] = $item["title"] . ": Invalid quantity.";
-
     } elseif ($item["quantity"] > $item["stock_quantity"]) {
-
         $stock_errors[] = $item["title"]
             . ": Requested quantity exceeds available stock.";
     }
 
     $total_amount += $item["subtotal"];
-
     $cart_items[] = $item;
 }
 
 $stmt->close();
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Checkout</title>
+    <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
 
-if ($order_success) {
+<div class="container">
 
-    echo "<h2>Order Placed Successfully!</h2>";
-    echo "<p>" . htmlspecialchars($payment_error) . "</p>";
+    <?php if ($order_success): ?>
 
-} elseif (!empty($payment_error)) {
+        <h2>Order Placed Successfully!</h2>
+        <p><?= htmlspecialchars($payment_error) ?></p>
+        <a href="order_history.php">View My Orders</a>
 
-    echo "<p style='color:red;'>"
-        . htmlspecialchars($payment_error)
-        . "</p>";
-}
+    <?php else: ?>
 
+        <?php if (!empty($payment_error)): ?>
+            <p style="color:red;"><?= htmlspecialchars($payment_error) ?></p>
+        <?php endif; ?>
 
-if (empty($cart_items)) {
+        <?php if (empty($cart_items)): ?>
 
-    if (!$order_success) {
-        echo "<p>Your shopping cart is empty.</p>";
-    }
+            <p>Your shopping cart is empty.</p>
+            <a href="../Books/index.php">Browse Books</a>
 
-} elseif (!empty($stock_errors)) {
+        <?php elseif (!empty($stock_errors)): ?>
 
-    echo "<p>Cannot proceed with checkout:</p>";
+            <p>Cannot proceed with checkout:</p>
+            <?php foreach ($stock_errors as $error): ?>
+                <p><?= htmlspecialchars($error) ?></p>
+            <?php endforeach; ?>
+            <a href="../Cart/view_cart.php">Back to Cart</a>
 
-    foreach ($stock_errors as $error) {
-        echo "<p>" . htmlspecialchars($error) . "</p>";
-    }
+        <?php else: ?>
 
-} else {
+            <h2>Checkout</h2>
 
-    echo "<h2>Checkout</h2>";
+            <table border="1" cellpadding="10">
+                <tr>
+                    <th>Book</th>
+                    <th>ISBN</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Subtotal</th>
+                </tr>
 
-    echo "<table border='1' cellpadding='10'>";
-    echo "<tr>
-            <th>Book</th>
-            <th>ISBN</th>
-            <th>Quantity</th>
-            <th>Unit Price</th>
-            <th>Subtotal</th>
-          </tr>";
+                <?php foreach ($cart_items as $item): ?>
+                    <tr>
+                        <td><?= htmlspecialchars($item["title"]) ?></td>
+                        <td><?= htmlspecialchars($item["ISBN"]) ?></td>
+                        <td><?= htmlspecialchars($item["quantity"]) ?></td>
+                        <td><?= number_format($item["selling_price"], 2) ?></td>
+                        <td><?= number_format($item["subtotal"], 2) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </table>
 
-    foreach ($cart_items as $item) {
+            <h3>Total Amount: <?= number_format($total_amount, 2) ?></h3>
 
-        echo "<tr>";
-        echo "<td>" . htmlspecialchars($item["title"]) . "</td>";
-        echo "<td>" . htmlspecialchars($item["ISBN"]) . "</td>";
-        echo "<td>" . htmlspecialchars($item["quantity"]) . "</td>";
-        echo "<td>" . number_format($item["selling_price"], 2) . "</td>";
-        echo "<td>" . number_format($item["subtotal"], 2) . "</td>";
-        echo "</tr>";
-    }
+            <h3>Payment Details</h3>
 
-    echo "</table>";
+            <form method="POST" action="checkout.php">
 
-    echo "<h3>Total Amount: "
-        . number_format($total_amount, 2)
-        . "</h3>";
-}
+                <label>Credit Card Number:</label>
+                <input type="text" name="card_number"
+                       placeholder="4111111111111111" required>
+                <br><br>
+
+                <label>Expiry Date (MM/YY):</label>
+                <input type="text" name="expiry_date"
+                       placeholder="12/30" pattern="(0[1-9]|1[0-2])\/\d{2}"
+                       required>
+                <br><br>
+
+                <button type="submit" name="place_order">Place Order</button>
+
+            </form>
+
+        <?php endif; ?>
+
+    <?php endif; ?>
+
+</div>
+
+</body>
+</html>
