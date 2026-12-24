@@ -66,6 +66,7 @@ $stmt->close();
 <html>
 
 <head>
+    <link rel="stylesheet" href="../assets/style.css">
     <title>Shopping Cart</title>
     <meta charset="UTF-8">
 </head>

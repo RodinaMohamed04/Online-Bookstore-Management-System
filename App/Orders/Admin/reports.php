@@ -9,7 +9,9 @@ require_once __DIR__ . "/../../includes/auth_check.php";
 <!DOCTYPE html>
 <html>
 <head>
+    <link rel="stylesheet" href="../../assets/style.css">
     <title>Admin Reports</title>
+    <meta charset="UTF-8">
 </head>
 
 <body>

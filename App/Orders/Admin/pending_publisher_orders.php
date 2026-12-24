@@ -36,6 +36,7 @@ if (!$result) {
 <html>
 
 <head>
+    <link rel="stylesheet" href="../../assets/style.css">
     <title>Pending Publisher Orders Report</title>
     <meta charset="UTF-8">
 </head>

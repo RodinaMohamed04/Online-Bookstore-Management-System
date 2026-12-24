@@ -87,6 +87,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <html>
 
 <head>
+    <link rel="stylesheet" href="../../assets/style.css">
     <title>Top 3 Selling Books Report</title>
     <meta charset="UTF-8">
 </head>
