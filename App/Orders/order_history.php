@@ -3,6 +3,7 @@ $required_role = "Customer";
 require_once "../includes/auth_check.php";
 require_once "../db.php";
 
+
 $user_id = $_SESSION["user_id"];
 
 // Retrieve customer orders and their items
@@ -121,6 +122,18 @@ $stmt->close();
                         <?php endforeach; ?>
                     </table>
 
+                <?php endif; ?>
+
+                <?php
+                $subtotal = 0;
+                foreach ($order["items"] as $line) {
+                    $subtotal += $line["unit_price"] * $line["quantity"];
+                }
+                $saved = round($subtotal - $order["total_amount"], 2);
+                ?>
+
+                <?php if ($saved > 0): ?>
+                    <p class="discount-banner">Christmas discount (10%): -<?= number_format($saved, 2) ?></p>
                 <?php endif; ?>
 
                 <h4>Order Total: <?= number_format($order["total_amount"], 2) ?></h4>

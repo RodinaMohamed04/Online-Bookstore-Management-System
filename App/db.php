@@ -5,7 +5,7 @@ $username = "root";
 $password = "";
 $database = "OnlineBookstore";
 
-mysqli_report(MYSQLI_REPORT_OFF);
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 $conn = new mysqli(
     $host,

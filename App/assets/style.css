@@ -656,3 +656,27 @@ h1 {
     html::before { animation: none; }
     h1 { animation: none; }
 }
+
+/* ===== Christmas discount banner ===== */
+.discount-banner {
+    margin: 18px auto;
+    padding: 12px 18px;
+    max-width: 520px;
+    font: 700 .95rem "Cinzel", Georgia, serif;
+    color: #1f5c3a;
+    background: #e8f4ea;
+    border: 2px dashed #b3261e;
+    border-radius: 4px;
+    text-align: center;
+}
+.discount-banner::before,
+.discount-banner::after {
+    content: "\2605";
+    color: #d4ad55;
+    margin: 0 8px;
+}
+.discount-hint {
+    font-style: italic;
+    color: #8b1e24;
+    text-align: center;
+}

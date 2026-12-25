@@ -9,7 +9,7 @@ require_once __DIR__ . "/../includes/auth_check.php";
 
 // connect to the database
 require_once __DIR__ . "/../db.php";
-
+require_once __DIR__ . "/../includes/discount.php";
 // get the ID of the logged-in customer
 $user_id = $_SESSION["user_id"];
 
@@ -59,6 +59,12 @@ while ($item = $result->fetch_assoc()) {
 
 // close the prepared statement
 $stmt->close();
+
+// Calculate the total number of book copies
+$total_items = array_sum(array_column($cart_items, "quantity"));
+
+// Calculate Christmas discount
+$pricing = getCartDiscount($total_amount, $total_items);
 
 ?>
 
@@ -170,8 +176,25 @@ $stmt->close();
 
         <!-- display the total cart amount -->
         <h3>
-            Total: <?php echo number_format($total_amount, 2); ?>
-        </h3>
+    Subtotal: <?php echo number_format($total_amount, 2); ?>
+</h3>
+
+<?php if ($pricing["eligible"]): ?>
+
+    <p class="discount-banner">
+        Christmas discount applied: 10% off!
+    </p>
+
+    <h3>
+        Christmas Discount (10%):
+        -<?php echo number_format($pricing["discount"], 2); ?>
+    </h3>
+
+<?php endif; ?>
+
+<h3>
+    Total Amount: <?php echo number_format($pricing["total"], 2); ?>
+</h3>
 
         <!-- link to the checkout page -->
         <a href="../Orders/checkout.php">Proceed to Checkout</a>
