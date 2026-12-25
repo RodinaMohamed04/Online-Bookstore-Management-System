@@ -2,6 +2,7 @@
 $required_role = "Customer";
 require_once "../includes/auth_check.php";
 require_once "../db.php";
+require_once "../includes/discount.php";
 
 // Validate credit card number using Luhn Algorithm
 function isValidCardNumber($cardNumber) {
@@ -117,11 +118,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["place_order"])) {
             }
 
             // Calculate the final order total using locked database values
-            $total_amount = 0;
+            $subtotal = 0;
+            $total_items = 0;
 
             foreach ($checkout_items as $item) {
-                $total_amount += $item["selling_price"] * $item["quantity"];
+                $subtotal += $item["selling_price"] * $item["quantity"];
+                $total_items += $item["quantity"];
             }
+
+        // Christmas discount applied on the server, not trusted from the browser
+        $pricing = getCartDiscount($subtotal, $total_items);
+        $total_amount = $pricing["total"];
 
             // Create customer order
             $sql = "
@@ -265,6 +272,8 @@ while ($item = $result->fetch_assoc()) {
 }
 
 $stmt->close();
+$display_items = array_sum(array_column($cart_items, "quantity"));
+$display_pricing = getCartDiscount($total_amount, $display_items);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -325,7 +334,17 @@ $stmt->close();
                 <?php endforeach; ?>
             </table>
 
-            <h3>Total Amount: <?= number_format($total_amount, 2) ?></h3>
+            <?php if ($display_pricing["eligible"]): ?>
+                <p class="discount-banner">Christmas discount applied: 10% off!</p>
+            <?php endif; ?>
+
+            <h3>Subtotal: <?= number_format($total_amount, 2) ?></h3>
+
+            <?php if ($display_pricing["eligible"]): ?>
+                <h3>Christmas Discount (10%): -<?= number_format($display_pricing["discount"], 2) ?></h3>
+            <?php endif; ?>
+
+            <h3>Total Amount: <?= number_format($display_pricing["total"], 2) ?></h3>
 
             <h3>Payment Details</h3>
 
