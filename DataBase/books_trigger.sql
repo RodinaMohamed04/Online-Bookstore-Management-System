@@ -13,10 +13,8 @@
         END IF;
     END //
 
-    DELIMITER;
 
 
-    DELIMITER //
     DROP TRIGGER IF EXISTS create_publisher_order;
     CREATE trigger CREATE_PUBLISHER_ORDER
     -- b3d el update 3shan dh by3tmd 3la el value b3d el update 
@@ -34,4 +32,4 @@
         END IF;
     END //
 
-    DELIMITER;
+    DELIMITER ;
