@@ -37,6 +37,6 @@ require_once __DIR__ . "/../../includes/auth_check.php";
     <br><br>
 
     <a href="../../index.php">Back to Home</a>
-<script src="../assets/click.js"></script>
+<script src="../../assets/click.js"></script>
 </body>
 </html>

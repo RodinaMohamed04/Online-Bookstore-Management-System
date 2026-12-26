@@ -1,3 +1,5 @@
+USE OnlineBookstore;
+
 DROP TRIGGER IF EXISTS stop_negative_stock;
 DROP TRIGGER IF EXISTS create_publisher_order;
 

@@ -20,7 +20,7 @@ $sql = "
         COALESCE(SUM(co.total_amount), 0) AS total_spent
     FROM users u
     INNER JOIN customer_orders co ON u.user_id = co.user_id
-    WHERE co.payment_status = 'Paid'
+    WHERE co.payment_status = 'Paid' AND u.role = 'Customer'
     AND co.order_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)
     AND co.order_date <= NOW()
     GROUP BY u.user_id, u.username, u.first_name, u.last_name
