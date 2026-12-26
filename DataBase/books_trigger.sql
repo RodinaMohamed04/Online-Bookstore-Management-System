@@ -1,9 +1,11 @@
     -- trigger dh elly by5ly code y7sl automatically lma event mo3yn y7sl
 
     -- this makes SQL yfhm en semi colon inside the code msh a5r el trigger
-    DELIMITER //
     DROP TRIGGER IF EXISTS stop_negative_stock;
-    CREATE trigger stop_negative_stock
+    
+    DELIMITER //
+
+    CREATE TRIGGER stop_negative_stock
     BEFORE UPDATE ON books
     for each row 
     begin
