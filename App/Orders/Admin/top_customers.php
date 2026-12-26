@@ -88,7 +88,7 @@ if (!$result) {
 
     <br>
     <a href="../../index.php">Back to Home</a>
-<script src="../assets/click.js"></script>
+<script src="../../assets/click.js"></script>
 </body>
 
 </html>
