@@ -25,7 +25,7 @@ for each row
 begin
 -- lw el order dh hwa elsabab fe en el stock y2l 3n el threshold
     IF OLD.stock_quantity >= OLD.stock_threshold
-    AND NEW.stock_quantity < NEW.stock_threshold THEN
+        AND NEW.stock_quantity < NEW.stock_threshold THEN
         INSERT INTO Publisher_Orders
             (book_id, publisher_id, quantity, order_date, status)
         VALUES
