@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS Order_Status_History (
         ON UPDATE CASCADE
         ON DELETE CASCADE
 );
+-- for enhancement and making the application easier
+DROP TRIGGER IF EXISTS log_publisher_order_status;
 
 DELIMITER //
 

@@ -1,6 +1,6 @@
-
 USE OnlineBookstore;
-
+-- for making triggering easier in application 
+DROP TRIGGER IF EXISTS after_publisher_order_confirm;
 -- bn8ir el 3lama ; 3la 4an trigger fyha // hya el nhaya msh ;
 DELIMITER //
 
