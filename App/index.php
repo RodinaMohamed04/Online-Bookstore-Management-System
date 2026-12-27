@@ -20,7 +20,7 @@ unset($_SESSION["success_message"]);
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Maktabat Handasa</title>
+    <title>MAISON DE PAGE</title>
     <?php if (!empty($success_message)) { ?>
     <p class="success-message">
         <?php echo htmlspecialchars($success_message); ?>
@@ -34,7 +34,7 @@ unset($_SESSION["success_message"]);
 
     <div class="container">
 
-        <h1>Welcome to Maktabat Handasa</h1>
+        <h1>Welcome to MAISON DE PAGE</h1>
 
         <h2>
             Hello, <?php echo htmlspecialchars($username); ?>!

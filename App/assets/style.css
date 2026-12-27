@@ -149,7 +149,7 @@ body:has(form[action="profile.php"]) {
 body:has(form[action="login.php"])::before,
 body:has(form[action="register.php"])::before,
 body:has(form[action="profile.php"])::before {
-    content: "Maktabat Handasa";
+    content: "MAISON DE PAGE";
     font: 700 .95rem "Cinzel", Georgia, serif;
     letter-spacing: .25em;
     text-transform: uppercase;
@@ -206,7 +206,7 @@ form[action="login.php"] button, form[action="register.php"] button {
 
 /* ===== the ancient book opens when the dashboard loads ===== */
 body:has(.container form[action$="logout.php"])::after {
-    content: "\2766\A Maktabat Handasa";
+    content: "\2766\A MAISON DE PAGE";
     white-space: pre;
     position: fixed;
     inset: 0;
@@ -288,7 +288,7 @@ body:has(select[name="search_by"]) { max-width: 1250px; text-align: center; }
 
 body:has(select[name="search_by"])::before,
 body:has(select[name="publisher_id"])::before {
-    content: "Maktabat Handasa";
+    content: "MAISON DE PAGE";
     display: block;
     text-align: center;
     font: 700 .95rem "Cinzel", Georgia, serif;
@@ -362,7 +362,7 @@ td input:where([type="number"]) { width: 90px; margin: 0 6px 6px 0; }
 /* same heading line on top of the card */
 body:where(:not(:has(.container)):not(:has(select[name="search_by"], select[name="publisher_id"], form[action="login.php"], form[action="register.php"], form[action="profile.php"])))::before,
 .container:not(:has(> form[action$="logout.php"]))::before {
-    content: "Maktabat Handasa";
+    content: "MAISON DE PAGE";
     display: block;
     text-align: center;
     font: 700 .95rem "Cinzel", Georgia, serif;
