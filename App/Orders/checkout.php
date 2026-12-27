@@ -4,35 +4,13 @@ require_once "../includes/auth_check.php";
 require_once "../db.php";
 require_once "../includes/discount.php";
 
-// Validate credit card number using Luhn Algorithm
+// Validate credit card number 
 function isValidCardNumber($cardNumber) {
     $cardNumber = preg_replace('/\s+/', '', $cardNumber);
 
-    if (!ctype_digit($cardNumber) ||
-        strlen($cardNumber) < 13 ||
-        strlen($cardNumber) > 19) {
-        return false;
-    }
-
-    $sum = 0;
-    $double = false;
-
-    for ($i = strlen($cardNumber) - 1; $i >= 0; $i--) {
-        $digit = (int) $cardNumber[$i];
-
-        if ($double) {
-            $digit *= 2;
-
-            if ($digit > 9) {
-                $digit -= 9;
-            }
-        }
-
-        $sum += $digit;
-        $double = !$double;
-    }
-
-    return $sum % 10 === 0;
+    return ctype_digit($cardNumber)
+        && strlen($cardNumber) >= 13
+        && strlen($cardNumber) <= 19;
 }
 
 // Validate card expiry date (MM/YY)
