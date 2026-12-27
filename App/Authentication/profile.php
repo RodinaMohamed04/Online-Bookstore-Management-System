@@ -28,6 +28,9 @@ if (isset($_POST["update_profile"])) {
 
         $message = "Please enter a valid email address.";
 
+    } elseif (!preg_match("/^[0-9]{11}$/", $phone)) {
+
+        $message = "Phone number must contain exactly 11 digits.";
     } else {
 
         // Check if email belongs to another user
@@ -234,8 +237,12 @@ $stmt->close();
 
         <label>Phone:</label>
         <input type="text" name="phone"
-               value="<?php echo htmlspecialchars($user["phone"]); ?>"
-               required>
+       value="<?php echo htmlspecialchars($user["phone"]); ?>"
+       maxlength="11"
+       minlength="11"
+       pattern="[0-9]{11}"
+       inputmode="numeric"
+       required>
         <br><br>
 
         <label>Shipping Address:</label>

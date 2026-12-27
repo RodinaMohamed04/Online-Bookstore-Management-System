@@ -371,3 +371,10 @@ Faculty of Engineering, Alexandria University
 
 **GitHub Repository:**  
 https://github.com/RodinaMohamed04/Online-Bookstore-Management-System
+
+### Entity Relationship Diagram (ERD)
+
+The following diagram illustrates the database entities, their attributes,
+primary keys, foreign keys, and relationships.
+
+![Online Bookstore ERD](diagram/ERD.jpeg)

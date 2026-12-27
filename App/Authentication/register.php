@@ -32,6 +32,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $message = "Please enter a valid email address.";
     }
 
+    // Check phone number
+    elseif (!preg_match("/^[0-9]{11}$/", $phone)) {
+        $message = "Phone number must contain exactly 11 digits.";
+    }
+
     // Check password confirmation
     elseif ($password !== $confirm_password) {
         $message = "Passwords do not match.";
@@ -132,7 +137,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <br><br>
 
         <label>Phone:</label>
-        <input type="text" name="phone" id="phone" required>
+        <input type="text" name="phone" id="phone"
+        maxlength="11"
+        minlength="11"
+        pattern="[0-9]{11}"
+        inputmode="numeric"
+        required>
         <br><br>
 
         <label>Shipping Address:</label>
